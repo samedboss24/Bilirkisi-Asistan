@@ -1,0 +1,138 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bilirkişi Takip</title>
+<style>
+:root{color-scheme:light dark;--bg:#e6dfd8;--card:#f7f2ed;--in:#fffaf6;--ink:#2b2527;--mute:#776b6c;--line:#8c6a7826;--blush:#f0cbc6;--butter:#efd09a;--sage:#bcd2c5;--plum:#83606f;--red:#b8403c}
+@media(prefers-color-scheme:dark){:root{--bg:#1d191b;--card:#282225;--in:#322a2e;--ink:#f3ebe6;--mute:#b5a7a8;--line:#f0cbc626;--blush:#69464b;--butter:#705a32;--sage:#3f594c;--plum:#d3a9bb;--red:#f08a80}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:15px/1.5 "Segoe UI Variable Text","Segoe UI",Roboto,sans-serif;color:var(--ink);background:linear-gradient(115deg,transparent 68%,color-mix(in srgb,var(--blush) 55%,transparent) 68%) fixed,var(--bg)}
+main{max-width:980px;margin:16px auto;padding:clamp(16px,4vw,36px);background:var(--card);border:6px solid var(--in);border-radius:32px;box-shadow:0 24px 60px #5a3c3c26}
+nav{position:sticky;top:0;z-index:2;display:flex;gap:4px;width:max-content;max-width:calc(100% - 16px);margin:auto;overflow:auto;padding:6px;background:color-mix(in srgb,var(--in) 80%,transparent);backdrop-filter:blur(12px);border-radius:99px;box-shadow:0 8px 24px #5a3c3c22;top:calc(env(safe-area-inset-top) + 8px)}
+@media(max-width:640px){body{padding-bottom:84px}main{margin:8px;border-width:3px;border-radius:24px}nav{position:fixed;top:auto;bottom:calc(env(safe-area-inset-bottom) + 8px);left:8px;right:8px;width:auto;font-size:13px}}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--in);border:1px solid var(--line);border-radius:14px;padding:9px 14px}
+button{cursor:pointer;border-radius:99px;margin-block:3px;white-space:nowrap}button:hover{border-color:var(--plum)}
+:focus-visible{outline:2px solid var(--plum);outline-offset:2px}
+nav button{border:0;background:none;margin:0}nav .on,form button:not([data-a]),[data-a=new],[data-a=route]{background:var(--blush);font-weight:600}
+h1{font-weight:350;font-size:clamp(30px,6vw,44px);margin:0 0 16px;letter-spacing:-.02em}h3{font-weight:500}a{color:var(--plum)}
+label{display:block;margin:10px 0;color:var(--mute);font-size:13px}label>input,label>select,label>textarea{display:block;width:100%;margin-top:4px;color:var(--ink);font-size:15px}
+#q{width:100%;margin:8px 0}
+.r{background:var(--in);border-radius:18px;padding:13px 16px;margin:10px 0;border-left:6px solid var(--sage);cursor:pointer;overflow-wrap:anywhere}.late{border-left-color:var(--red)}.soon{border-left-color:var(--butter)}
+.s{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.s div{padding:14px 18px;border-radius:22px;background:var(--blush)}.s div:nth-child(2){background:var(--butter)}.s div:nth-child(4){background:var(--sage)}.s b{display:block;font-size:34px;font-weight:350}
+svg{width:100%;height:auto;margin-top:16px;fill:var(--mute);font-size:11px}
+.g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.g button{min-width:0;min-height:56px;padding:2px;margin:0;border-radius:14px;font-size:13px}.k{color:var(--red);font-weight:700}
+html,body{height:100%}body{display:flex;flex-direction:column;min-height:0;padding:0;overflow:hidden}
+nav{position:static;flex:none;margin:8px auto}#w{flex:1;min-height:0;overflow:auto}
+@media(max-width:640px){body{padding:0}nav{order:2;position:static;width:auto;align-self:stretch;margin:4px 6px}}
+.g{background:#282425;color:#fff;border-radius:18px;padding:8px}.g button{background:none;border:0;color:inherit;min-height:48px}.g .o{opacity:.4}
+.g i{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;font-style:normal}.g .sel i,.g .kd i{background:#de7c5c;color:#1b1718;font-weight:700}.g .td i{box-shadow:0 0 0 2px #de7c5c}.g small{display:block;font-size:10px}
+dialog{border:0;border-radius:22px;padding:10px;background:var(--card);color:var(--ink);width:min(380px,96vw)}dialog img{width:100%}
+</style><nav></nav><div id="w"><main></main></div><dialog></dialog>
+<script>
+const T=window.__TAURI__,$=s=>document.querySelector(s),id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const day=d=>d.toLocaleDateString('sv'),today=()=>day(new Date()),tr=s=>s?s.slice(0,10).split('-').reverse().join('.'):'-';
+const list=(a,s)=>a.split(' ').map((x,i)=>{const[t,o]=x.split('/');return{id:s+i,n:(i+1)+'. '+s,t,o:o||'',p:[]}});
+const courts=()=>[{id:'kad',n:'Kocaeli Kadastro Mahkemesi',t:'',o:'',p:[]},
+...list('4076/B4-06 4108/B4-29 4124/B4-31 4123/B4-49 4138/B4-50 4027/A4-29 4034/A4-30','Asliye Hukuk Mahkemesi'),
+...list('2141/B2-28 2094/B2-06 2019/A2-28 2010/A2-27 2066/A2-05 2073/A2-06 2059/A2-50 2053/A2-49 2103/B2-50 2035/A2-30 2087/B2-07 2135/B2-30 2115/B2-49 2139-2140/B2-29 2031/A2-29 2129/B2-31 3053/A3-06 3049','Asliye Ceza Mahkemesi'),
+...list('3067/A3-27 2024/A3-28 3012/A3-30','Sulh Ceza Hakimliği'),
+...list('2095/B3-28 3146/B3-06 2092-3116/B3-29 3133-3135/B3-07 3108/B3-30','Sulh Hukuk Mahkemesi'),
+...list('1174/B1-06 1167/B1-07','İcra Mahkemesi')];
+let db,idb,tab='Panel',month=today().slice(0,7),route=null;
+const inv=(c,a)=>T.core.invoke(c,a),enc=new TextEncoder;
+const write=async(path,blob)=>inv('fs_write',{path,data:Array.from(new Uint8Array(await blob.arrayBuffer()))});
+const save=async()=>{await write('veritabani.json',new Blob([JSON.stringify(db)]));notify().catch(e=>console.warn(e))};
+async function notify(){const N=T.notification;if(!N||!/Android/.test(navigator.userAgent))return;
+if(!await N.isPermissionGranted()&&await N.requestPermission()!='granted')return;await N.cancelAll();let k=1;
+for(const c of db.c)if(c.kesif&&!c.done&&c.durum!='İptal/Ertelendi')for(const g of String(db.s.days??'5,2,1').split(',').map(x=>parseInt(x)).filter(x=>x>=0)){const d=new Date(c.kesif.slice(0,10)+'T00:00');d.setDate(d.getDate()-g);d.setHours(db.s.hour??9);
+if(d>new Date())await N.sendNotification({id:k++,title:g?`Keşfe ${g} gün kaldı`:'Bugün keşif var',body:`${c.no} Esas, ${c.mah} ${c.ada}/${c.parsel}`,schedule:N.Schedule.at(d,false,true)})}}
+const dirFor=c=>{const b=(c.kesif?c.kesif.slice(0,10).replaceAll('-','.'):'tarihsiz')+'-'+(c.no||'nosuz').trim().replace(/[\\/:*?"<>|.]+/g,'-');let d=b,n=2;while(db.c.some(x=>x.id!=c.id&&x.dir==d))d=b+'-'+n++;return d};
+async function ensure(c){const d=dirFor(c);if(c.dir&&c.dir!=d)await inv('fs_move',{from:c.dir,to:d});c.dir=d}
+async function files(c){const a=c.dir?await inv('fs_list',{path:c.dir}):[];return a.map(n=>`<button type="button" data-a="file" data-i="${esc(c.dir+'/'+n)}">${esc(n)}</button>`).join(' ')}
+const up=(c,l,extra)=>`<label>${l}<input type="file" data-up="${c.id}" ${extra}></label>`;
+function grid(m,cell){const[y,mo]=m.split('-').map(Number),off=(new Date(y,mo-1,1).getDay()+6)%7;let h='<div class="g">'+'Pt Sa Ça Pe Cu Ct Pa'.split(' ').map(x=>`<b>${x}</b>`).join('');
+for(let i=0;i<42;i++){const d=new Date(y,mo-1,1-off+i),s=day(d),[cls,sub,a]=cell(s);h+=`<button type="button" data-a="${a}" data-i="${s}" class="${cls} ${d.getMonth()!=mo-1?'o':''} ${s==today()?'td':''}"><i>${d.getDate()}</i><small>${sub}</small></button>`}return h+'</div>'}
+let pick;const drawPick=()=>{$('dialog').innerHTML=btn('pm','‹','-1')+`<b>${pick.m.slice(5)}.${pick.m.slice(0,4)}</b> `+btn('pm','›','1')+grid(pick.m,s=>[s==pick.v?'sel':'','','pd'])+btn('clear','Temizle')+btn('close','Kapat')};
+const court=i=>db.m.find(x=>x.id==i)?.n||'';
+const title=c=>`${esc(c.no)} Esas, ${esc(c.ilce)} ${esc(c.mah)} ${esc(c.ada)}/${esc(c.parsel)}`;
+const left=d=>Math.round((new Date(d.slice(0,10))-new Date(today()))/864e5);
+const row=c=>{const n=c.rapor&&c.durum!='Teslim edildi'?left(c.rapor):99;return`<div class="r ${n<0?'late':n<=7?'soon':''}" data-a="edit" data-i="${c.id}"><b>${title(c)}</b><br>${esc(court(c.court))}, ${esc(c.konu)}<br>Keşif ${tr(c.kesif)} ${c.done?'✅ Keşif tamamlandı':''} | Rapor ${tr(c.rapor)}${n<99?` (${n<0?-n+' gün gecikti':n+' gün kaldı'})`:''} | ${c.durum}</div>`};
+const inp=(k,l,v,t='text')=>`<label>${l}<input name="${k}" type="${t}" value="${esc(v)}"></label>`;
+const sel=(k,l,o,v)=>`<label>${l}<select name="${k}">${o.map(([a,b])=>`<option value="${esc(a)}" ${a==v?'selected':''}>${esc(b)}</option>`).join('')}</select></label>`;
+const btn=(a,l,i='')=>`<button data-a="${a}" data-i="${i}">${l}</button> `;
+const views={
+Panel:()=>{const act=db.c.filter(c=>!['Teslim edildi','İptal/Ertelendi'].includes(c.durum)),n=d=>d?left(d):null,
+st=[['Açık dosya',act.length],['7 gün içinde keşif',act.filter(c=>c.kesif&&n(c.kesif)>=0&&n(c.kesif)<=7).length],['Geciken rapor',act.filter(c=>c.rapor&&n(c.rapor)<0).length],['Teslim edilen',db.c.filter(c=>c.durum=='Teslim edildi').length]];
+const week=k=>[...Array(8)].map((_,w)=>act.filter(c=>c[k]&&Math.floor(n(c[k])/7)==w).length),K=week('kesif'),R=week('rapor'),max=Math.max(1,...K,...R);
+const area=(a,col)=>{const P=a.map((v,i)=>[20+i*80,170-v/max*140]);return`<path fill="${col}" fill-opacity=".75" d="M20 170L${P[0]}${P.slice(1).map((p,i)=>`C${P[i][0]+40} ${P[i][1]} ${p[0]-40} ${p[1]} ${p}`).join('')}L580 170Z"/>`};
+return`<h1>Panel</h1><div class="s">${st.map(([l,v])=>`<div>${l}<b>${v}</b></div>`).join('')}</div><h3>Önümüzdeki 8 hafta</h3><span class="r" style="display:inline-block;margin:0;padding:2px 10px;border-color:#e5a39d">Keşif</span> <span class="r" style="display:inline-block;margin:0;padding:2px 10px;border-color:#83606f">Rapor</span><svg viewBox="0 0 600 195" role="img" aria-label="Haftalık keşif: ${K}; rapor: ${R}">${[30,100,170].map(y=>`<path d="M20 ${y}H580" stroke="var(--line)"/>`).join('')}<text x="2" y="24">${max}</text>${area(K,'#e5a39d')}${area(R,'#83606f')}${K.map((_,i)=>`<text x="${20+i*80}" y="190" text-anchor="middle">${i?i+1+'. hf':'Bu hf'}</text>`).join('')}</svg><h3>Sıradaki raporlar</h3>${act.filter(c=>c.rapor).sort((a,b)=>a.rapor.localeCompare(b.rapor)).slice(0,5).map(row).join('')||'<p>Teslim tarihi girilmiş açık dosya yok.</p>'}<p>${btn('new','Yeni dosya')}</p>`},
+Dosyalar:()=>btn('new','Yeni dosya')+`<input id="q" placeholder="Ara: esas no, mahalle, konu" aria-label="Ara"><div id="l">${[...db.c].sort((a,b)=>(a.rapor||'9').localeCompare(b.rapor||'9')).map(row).join('')||'<p>Henüz dosya yok.</p>'}</div>`,
+Takvim:()=>btn('prev','Önceki')+btn('next','Sonraki')+btn('ics','Takvime aktar (.ics)')+`<h3>${month.slice(5)}.${month.slice(0,4)}</h3>`+grid(month,s=>{const k=db.c.filter(c=>c.kesif?.startsWith(s)).length,r=db.c.filter(c=>c.rapor==s).length;return[k?'kd':'',(k?k+' keşif ':'')+(r?r+' rapor':''),'day']})+'<div id="l"></div>',
+Rota:()=>`<label>Keşif günü<input name="rd" data-date readonly value="${tr(rday())}"></label>`+btn('route','En kısa turu hesapla')+`<div id="l">${route&&route.d==rday()?(route.sig!=sig()?'<p class="k">Dosyalar değişti, yeniden hesaplayın.</p>':'')+routeHtml():''}</div>`,
+Mahkemeler:()=>btn('court','Yeni mahkeme')+db.m.map(m=>`<div class="r" data-a="court" data-i="${m.id}"><b>${esc(m.n)}</b><br>Kalem ${esc(m.t)} ${esc(m.o)}${m.p.map(p=>`<br>${esc(p.ad)}: <a href="tel:${esc(p.tel)}">${esc(p.tel)}</a>`).join('')}</div>`).join(''),
+'Bilirkişiler':()=>btn('expert','Yeni bilirkişi')+db.e.map(x=>`<div class="r" data-a="expert" data-i="${x.id}"><b>${esc(x.ad)}</b> ${esc(x.uz)}<br><a href="tel:${esc(x.tel)}">${esc(x.tel)}</a></div>`).join(''),
+Yedek:()=>inp('adliye','Adliye konumu (enlem, boylam)',db.s.adliye)+inp('days','Keşiften kaç gün önce bildirim (virgülle, boş = kapalı)',db.s.days??'5,2,1')+inp('hour','Bildirim saati (0-23)',db.s.hour??9,'number')+sel('size','Harita bağlantısı başına durak',[[10,'10'],[4,'4 (haritada durak eksik çıkarsa)']],db.s.size||10)+sel('off','Google Haritalar’da ilk durağın harfi',[[1,'B (A başlangıç)'],[0,'A']],db.s.off??1)+btn('set','Ayarları kaydet')+'<hr><p>Yedek: <b>Belgeler/BilirkisiTakip</b> klasörünün tamamını kopyalayın. Diğer cihazda aynı yere yapıştırıp uygulamayı yeniden açın.</p><label>Eski .json yedeğini içe aktar<input type="file" id="imp" accept=".json"></label>'};
+function show(){$('nav').innerHTML=Object.keys(views).map(t=>`<button class="${t==tab?'on':''}" data-a="tab" data-i="${t}">${t}</button>`).join('');$('main').innerHTML=views[tab]()}
+const form=(h,onsave,ondel)=>{$('main').innerHTML=`<form>${h}<p><button>Kaydet</button> ${ondel?btn('del','Sil'):''}${btn('tab','Vazgeç',tab)}</p></form>`;
+$('form').onsubmit=async e=>{e.preventDefault();await onsave(Object.fromEntries(new FormData(e.target)));await save();show()};
+act.del=async()=>{if(await confirm('Silinsin mi?')){ondel();await save();show()}};$('#w').scrollTo(0,0)};
+const upsert=(a,o)=>{const i=a.findIndex(x=>x.id==o.id);o.u=Date.now();i<0?a.push(o):a[i]=o};
+const remove=(k,i)=>db[k]=db[k].filter(x=>x.id!=i);
+async function edit(i){const old=db.c.find(x=>x.id==i),c=old||{id:id(),ex:[],durum:'Keşif bekliyor'};
+const dt=(k,l,v)=>`<label>${l}<input name="${k}" data-date readonly value="${v?tr(v):''}"></label>`,iso=s=>s.split('.').reverse().join('-');
+form(inp('no','Esas no (2026/798)',c.no)+sel('court','Mahkeme',db.m.map(m=>[m.id,m.n]),c.court)+inp('ilce','İlçe',c.ilce)+inp('mah','Mahalle',c.mah)+inp('ada','Ada',c.ada)+inp('parsel','Parsel',c.parsel)+inp('adres','Açık adres',c.adres)+inp('loc','Arazi konumu (enlem, boylam)',c.loc)+(old?btn('nav','Yol tarifi')+btn('done',c.done?'Tamamlandı işaretini kaldır':'Keşif Tamamlandı',c.id):'')+inp('konu','Davanın konusu',c.konu)+dt('kesif','Keşif günü',c.kesif)+dt('rapor','Rapor teslim tarihi',c.rapor)+sel('durum','Durum',['Keşif bekliyor','Rapor yazılacak','Teslim edildi','Ek rapor istendi','İptal/Ertelendi'].map(x=>[x,x]),c.durum)+
+'<p>Birlikte görevli bilirkişiler</p>'+db.e.map(x=>`<label><input type="checkbox" style="display:inline;width:auto" data-x="${x.id}" ${c.ex.includes(x.id)?'checked':''}> ${esc(x.ad)}</label>`).join('')+`<label>Notlar<textarea name="not" rows="4">${esc(c.not)}</textarea></label>`+(old?(window.Yerel?btn('photo','📷 Fotoğraf çek',c.id):'')+up(c,'Dosya ve rapor ekle','multiple')+'<div id="fl"></div>':'<p>Fotoğraf ve dosya eklemek için önce kaydedin.</p>'),
+async v=>{v.kesif=iso(v.kesif);v.rapor=iso(v.rapor);const n={...c,...v,ex:[...document.querySelectorAll('[data-x]:checked')].map(x=>x.dataset.x)};if(n.kesif!=c.kesif?.slice(0,10))n.done=0;await ensure(n);upsert(db.c,n)},old&&(()=>remove('c',i)));
+if(old)$('#fl').innerHTML=await files(c)}
+function person(i){const m=db.m.find(x=>x.id==i)||{id:id(),n:'',t:'',o:'',p:[]};
+form(inp('n','Mahkeme adı',m.n)+inp('t','Kalem dahili',m.t)+inp('o','Oda',m.o)+`<label>Personel (her satıra: İsim Soyisim; Telefon)<textarea name="p" rows="6">${esc(m.p.map(p=>p.ad+'; '+p.tel).join('\n'))}</textarea></label>`,
+v=>upsert(db.m,{...m,...v,p:v.p.split('\n').filter(x=>x.trim()).map(x=>{const[ad,tel='']=x.split(';');return{ad:ad.trim(),tel:tel.trim()}})}),db.m.includes(m)&&(()=>remove('m',i)))}
+function expert(i){const x=db.e.find(x=>x.id==i)||{id:id()};form(inp('ad','İsim soyisim',x.ad)+inp('tel','Telefon',x.tel,'tel')+inp('uz','Uzmanlık',x.uz),v=>upsert(db.e,{...x,...v}),db.e.includes(x)&&(()=>remove('e',i)))}
+const ll=s=>{const m=String(s||'').match(/(-?\d{1,3})[.,](\d+)\s*[,; ]\s*(-?\d{1,3})[.,](\d+)/);return m&&[+(m[1]+'.'+m[2]),+(m[3]+'.'+m[4])]};
+const open=u=>T?T.opener.openUrl(u):window.open(u);
+const gmap=(p,o)=>'https://www.google.com/maps/dir/?api=1&travelmode=driving'+(o?'&origin='+o:'')+'&destination='+p.at(-1)+(p.length>1?'&waypoints='+p.slice(0,-1).join('%7C'):'');
+const nav=a=>{const p=ll(a[0]);p?open(gmap([p.join()])):alert('Konum girilmemiş. Örnek: 40.80270, 29.43070')};
+async function out(name,blob){await write('Aktarim/'+name,blob);if(window.Yerel)Yerel.open('Aktarim/'+name);else alert('Kaydedildi: '+await inv('fs_open',{path:'Aktarim/'+name}))}
+// Held-Karp: başlangıç 0, tüm noktalar, tekrar 0
+function tsp(D){const n=D.length-1,N=1<<n,C=[...Array(N)].map(()=>Array(n).fill(1e15)),P=C.map(r=>r.slice());for(let i=0;i<n;i++)C[1<<i][i]=D[0][i+1];
+for(let s=1;s<N;s++)for(let i=0;i<n;i++)if(s>>i&1)for(let j=0;j<n;j++)if(!(s>>j&1)){const v=C[s][i]+D[i+1][j+1];if(v<C[s|1<<j][j]){C[s|1<<j][j]=v;P[s|1<<j][j]=i}}
+let e=0;for(let i=1;i<n;i++)if(C[N-1][i]+D[i+1][0]<C[N-1][e]+D[e+1][0])e=i;const cost=C[N-1][e]+D[e+1][0],o=[];for(let s=N-1,i=e;s;){o.unshift(i);const p=P[s][i];s^=1<<i;i=p}return{o,cost}}
+const km=(a,b)=>{const r=x=>x*Math.PI/180;return 12742*Math.asin(Math.sqrt(Math.sin(r(b[0]-a[0])/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(r(b[1]-a[1])/2)**2))};
+let userD;
+const rday=()=>{if(userD)return userD;const t=today();return db.c.filter(c=>c.kesif&&c.durum!='İptal/Ertelendi'&&c.kesif.slice(0,10)>=t).map(c=>c.kesif.slice(0,10)).sort()[0]||t};
+const sig=()=>JSON.stringify([db.s.adliye,db.s.size,db.s.off,db.c.map(c=>[c.id,c.kesif,c.loc,c.done,c.durum])]);
+const routeHtml=()=>(route.v.length>1?route.v.map((v,i)=>btn('alt',(i==route.sel?'● ':'')+v.name,i)).join(''):'')+(route.v[route.sel]?.html||'')+route.foot;
+async function makeRoute(){const d=rday(),all=db.c.filter(c=>c.kesif?.startsWith(d)&&c.durum!='İptal/Ertelendi'),done=all.filter(c=>c.done).sort((a,b)=>a.done-b.done),ok=all.filter(c=>!c.done&&ll(c.loc)),s=ok.slice(0,15),a=ll(db.s.adliye),L=$('#l'),miss=all.filter(c=>!c.done&&!ll(c.loc)).length;
+if(!a)return L.textContent='Önce Yedek sekmesinden adliye konumunu girin.';
+route={d,sig:sig(),sel:0,v:[],foot:(miss?`<p class="k">${miss} dosyanın konumu eksik.</p>`:'')+(ok.length>15?`<p class="k">En fazla 15 nokta: ${ok.length-15} dosya rotaya girmedi.</p>`:'')+(done.length?'<h3>Tamamlanan keşifler</h3>'+done.map(row).join(''):'')};
+if(!s.length){L.innerHTML='<p>Rotaya girecek keşif yok.</p>'+route.foot;return}
+L.textContent='Hesaplanıyor…';const start=done.map(c=>ll(c.loc)).filter(Boolean).at(-1)||a,P=[start,...s.map(c=>ll(c.loc)),a];let D,road=true;
+try{const j=await(await fetch('https://router.project-osrm.org/table/v1/driving/'+P.map(p=>p[1]+','+p[0]).join(';'),{signal:AbortSignal.timeout(15000)})).json();D=j.durations;if(D.flat().includes(null))throw 0}catch{road=false;D=P.map(x=>P.map(y=>km(x,y)))}
+const M=D.slice(0,-1).map((r,i)=>r.slice(0,-1).map((v,j)=>j||!i?v:r.at(-1))),first=M[0].slice(1),size=db.s.size||10,off=db.s.off??1;
+for(const[name,f]of[['Yakından uzağa',first.indexOf(Math.min(...first))],['Uzaktan yakına',first.indexOf(Math.max(...first))]]){
+const{o,cost}=tsp(M.map((r,i)=>i?r:r.map((v,j)=>j&&j!=f+1?1e12:v))),stops=[...o.map(i=>P[i+1].join()),a.join()],legs=[];let html=`<p><b>${road?'Toplam sürüş: '+Math.round(cost/60)+' dk':'Yol verisi yok, kuş uçuşu: '+cost.toFixed(1)+' km'}</b></p>`;
+for(let k=0;k<stops.length;k+=size){legs.push(gmap(stops.slice(k,k+size),k?stops[k-1]:start.join()));html+=`<h3>Harita ${legs.length}</h3>`+btn('leg','Google Haritalar’da aç',legs.length-1);
+stops.slice(k,k+size).forEach((_,n)=>{const c=s[o[k+n]],h=String.fromCharCode(65+n+off);html+=c?`<div class="r"><b>${h} → ${title(c)}</b><br>${esc(c.adres)}<br>${btn('go','Buraya git',c.id)}${btn('done','Keşif Tamamlandı',c.id)}${btn('edit','Dosya / Fotoğraf',c.id)}</div>`:`<div class="r"><b>${h} → Adliyeye dönüş</b></div>`})}
+route.v.push({name,html,legs})}
+if(s.length<2)route.v.length=1;if($('#l'))$('#l').innerHTML=routeHtml()}
+async function imp(f){try{const j=JSON.parse(await f.text());if(!Array.isArray(j.c)||!Array.isArray(j.m)||!Array.isArray(j.e))throw Error('Bu bir yedek dosyası değil');
+for(const k of['c','m','e'])for(const x of j[k]){const i=db[k].findIndex(y=>y.id==x.id),old=db[k][i];if(!old)db[k].push(x);else if((x.u||0)>(old.u||0))db[k][i]={...x,dir:old.dir}}
+for(const c of db.c){await ensure(c);for(const x of c.files||[])if(j.files?.[x.id])await write(c.dir+'/'+x.name.replace(/[\\/]/g,'-'),await(await fetch(j.files[x.id])).blob())}
+db.s.adliye||=j.s?.adliye;await save();alert('Yedek yüklendi');show()}catch(e){alert('Yüklenemedi: '+(e.message||e))}}
+function ics(){const t=s=>String(s).replace(/[\\;,]/g,'\\$&'),f=s=>s.replace(/[-:]/g,'');let o='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//bilirkisi//TR\r\n';
+for(const c of db.c)for(const[k,v,l]of[['k',c.kesif,'Keşif'],['r',c.rapor,'Rapor teslim']])if(v)o+=`BEGIN:VEVENT\r\nUID:${c.id}${k}\r\nDTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g,'')}\r\nDTSTART${v.length>10?':'+f(v)+'00':';VALUE=DATE:'+f(v)}\r\nSUMMARY:${t(l+' '+c.no+' '+(c.mah||''))}\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:${l}\r\nTRIGGER:-P${k=='r'?3:1}D\r\nEND:VALARM\r\nEND:VEVENT\r\n`;out('bilirkisi-takvim.ics',new Blob([o+'END:VCALENDAR']))}
+const act={photo:async i=>{const c=db.c.find(x=>x.id==i);await ensure(c);await save();window.fotoOk=async()=>{const l=$('#fl');if(l)l.innerHTML=await files(c)};Yerel.photo(c.dir+'/Foto_'+new Date().toLocaleString('sv').replace(/\D/g,'')+'.jpg')},
+nav:()=>nav([$('[name=loc]').value]),go:i=>nav([db.c.find(c=>c.id==i).loc]),
+done:async i=>{const c=db.c.find(x=>x.id==i),on=!c.done;c.done=on?Date.now():0;c.durum=on?'Rapor yazılacak':'Keşif bekliyor';c.u=Date.now();await save();show();if(tab=='Rota')await makeRoute()},
+file:async p=>{if(/\.(jpe?g|png|webp)$/i.test(p)){const u=URL.createObjectURL(new Blob([new Uint8Array(await inv('fs_read',{path:p}))]));$('dialog').innerHTML=`<img src="${u}">`+btn('close','Kapat');$('dialog').showModal()}else{if(window.Yerel)Yerel.open(p);else await inv('fs_open',{path:p})}},
+pm:n=>{const[y,m]=pick.m.split('-');pick.m=day(new Date(y,m-1+ +n,1)).slice(0,7);drawPick()},pd:s=>{pick.el.value=tr(s);$('dialog').close();if(pick.el.name=='rd'){userD=s;show()}},clear:()=>{pick.el.value='';$('dialog').close()},close:()=>$('dialog').close(),tab:t=>{tab=t;show()},new:()=>edit(),edit,court:person,expert,route:makeRoute,ics,leg:i=>open(route.v[route.sel].legs[i]),alt:i=>{route.sel=+i;$('#l').innerHTML=routeHtml()},
+day:d=>$('#l').innerHTML=db.c.filter(c=>c.kesif?.startsWith(d)||c.rapor==d).map(row).join('')||'<p>Bu günde kayıt yok.</p>',
+prev:()=>shift(-1),next:()=>shift(1),set:async()=>{const v=$('[name=adliye]').value;if(v&&!ll(v))return alert('Örnek biçim: 40.76540, 29.94080');Object.assign(db.s,{adliye:v?ll(v).join(', '):'',days:$('[name=days]').value,size:+$('[name=size]').value,off:+$('[name=off]').value,hour:Math.min(23,Math.max(0,+$('[name=hour]').value||0))});await save();alert('Kaydedildi')}};
+const shift=n=>{const[y,m]=month.split('-');month=day(new Date(y,m-1+n,1)).slice(0,7);show()};
+document.onclick=e=>{const a=e.target.closest('a');if(a){e.preventDefault();return open(a.href)}const b=e.target.closest('[data-a]');const d=e.target.closest('[data-date]');if(d){const v=d.value.split('.').reverse().join('-');pick={el:d,v,m:(v||today()).slice(0,7)};drawPick();return $('dialog').showModal()}if(!b)return;e.preventDefault();(act[b.dataset.a]||views[b.dataset.a])(b.dataset.i)};
+document.oninput=e=>{if(e.target.id=='q')for(const r of $('#l').children)r.hidden=!r.textContent.toLocaleLowerCase('tr').includes(e.target.value.toLocaleLowerCase('tr'))};
+document.onchange=async e=>{const t=e.target;if(t.id=='imp')return imp(t.files[0]);
+if(t.name=='loc'||t.name=='adliye'){const p=ll(t.value);if(p)t.value=p.join(', ')}
+if(t.dataset.up){const c=db.c.find(x=>x.id==t.dataset.up);try{await ensure(c);const have=await inv('fs_list',{path:c.dir});let n=0;for(const f of t.files){const stamp=new Date().toLocaleString('sv').replace(/\D/g,'');let name=t.capture?`Foto_${stamp}_${n++}.${f.type.split('/')[1]||'jpg'}`:f.name;if(have.includes(name))name=stamp+'_'+name;await write(c.dir+'/'+name,f)}await save();$('#fl').innerHTML=await files(c);t.value=''}catch(x){alert('Eklenemedi: '+x)}}};
+async function load(){try{const b=await inv('fs_read',{path:'veritabani.json'});db=b?JSON.parse(new TextDecoder().decode(new Uint8Array(b))):{c:[],m:courts(),e:[],s:{adliye:''}};show();notify().catch(e=>console.warn(e))}catch(x){$('main').textContent='Veritabanı açılamadı. "Tüm dosyalara erişim" iznini verip uygulamaya dönün. ('+x+')'}}
+document.onvisibilitychange=()=>{if(!db&&!document.hidden)load()};load();
+if(!/Android/.test(navigator.userAgent))T.window?.getCurrentWindow().onCloseRequested(e=>{if(!confirm('Uygulamadan çıkmak istiyor musunuz?'))e.preventDefault()});
+</script>

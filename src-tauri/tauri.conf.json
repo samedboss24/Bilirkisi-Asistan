@@ -1,0 +1,4 @@
+{"productName":"Bilirkisi Takip","version":"1.0.0","identifier":"tr.bilirkisi.takip",
+"build":{"frontendDist":"../src"},
+"app":{"withGlobalTauri":true,"windows":[{"title":"Bilirkişi Takip","width":1100,"height":760}],"security":{"csp":null}},
+"bundle":{"active":true,"targets":["nsis"],"icon":["icons/32x32.png","icons/128x128.png","icons/icon.ico"]}}
