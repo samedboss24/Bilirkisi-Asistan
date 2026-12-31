@@ -115,7 +115,7 @@ const M=D.map((r,i)=>r.map((v,j)=>i&&!j?0:v)),first=M[0].slice(1),size=db.s.size
 for(const[name,f]of[['Yakından uzağa',first.indexOf(Math.min(...first))],['Uzaktan yakına',first.indexOf(Math.max(...first))]]){
 const{o,cost}=tsp(M.map((r,i)=>i?r:r.map((v,j)=>j&&j!=f+1?1e12:v))),stops=o.map(i=>P[i+1].join()),legs=[],ya=[];let html=`<p><b>${road?'Toplam sürüş: '+Math.round(cost/60)+' dk':'Yol verisi yok, kuş uçuşu: '+cost.toFixed(1)+' km'}</b></p>`;
 for(let k=0;k<stops.length;k+=size){legs.push(gmap(stops.slice(k,k+size),k?stops[k-1]:start.join()));ya.push(ymap([k?stops[k-1]:start.join(),...stops.slice(k,k+size)]));html+=`<h3>Harita ${legs.length}</h3>`+btn('leg','Google Haritalar’da aç',legs.length-1)+btn('yleg','Yandex Haritalar’da aç',legs.length-1);
-stops.slice(k,k+size).forEach((_,n)=>{const c=s[o[k+n]],h=String.fromCharCode(65+n+off);html+=c?`<div class="r"><b>${h} → ${title(c)}</b><br>${esc(c.adres)}<br>${btn('go','Google ile git',c.id)}${btn('ygo','Yandex ile git',c.id)}${btn('done','Keşif Tamamlandı',c.id)}${btn('edit','Dosya / Fotoğraf',c.id)}${btn('tkgm','TKGM',c.id)}</div>`:`<div class="r"><b>${h} → Adliyeye dönüş</b></div>`})}
+stops.slice(k,k+size).forEach((_,n)=>{const c=s[o[k+n]],h=String.fromCharCode(65+n+off)+` (${n+1})`;html+=c?`<div class="r"><b>${h} → ${title(c)}</b><br>${esc(c.adres)}<br>${btn('go','Google ile git',c.id)}${btn('ygo','Yandex ile git',c.id)}${btn('done','Keşif Tamamlandı',c.id)}${btn('edit','Dosya / Fotoğraf',c.id)}${btn('tkgm','TKGM',c.id)}</div>`:`<div class="r"><b>${h} → Adliyeye dönüş</b></div>`})}
 route.v.push({name,html,legs,ya})}
 if(s.length<2)route.v.length=1;if($('#l'))$('#l').innerHTML=routeHtml()}
 async function imp(f){try{const j=JSON.parse(await f.text());if(!Array.isArray(j.c)||!Array.isArray(j.m)||!Array.isArray(j.e))throw Error('Bu bir yedek dosyası değil');
@@ -124,7 +124,7 @@ for(const c of db.c){await ensure(c);for(const x of c.files||[])if(j.files?.[x.i
 db.s.adliye||=j.s?.adliye;await save();alert('Yedek yüklendi');show()}catch(e){alert('Yüklenemedi: '+(e.message||e))}}
 function ics(){const t=s=>String(s).replace(/[\\;,]/g,'\\$&'),f=s=>s.replace(/[-:]/g,'');let o='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//bilirkisi//TR\r\n';
 for(const c of db.c)for(const[k,v,l]of[['k',c.kesif,'Keşif'],['r',c.rapor,'Rapor teslim']])if(v)o+=`BEGIN:VEVENT\r\nUID:${c.id}${k}\r\nDTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g,'')}\r\nDTSTART${v.length>10?':'+f(v)+'00':';VALUE=DATE:'+f(v)}\r\nSUMMARY:${t(l+' '+c.no+' '+(c.mah||''))}\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:${l}\r\nTRIGGER:-P${k=='r'?3:1}D\r\nEND:VALARM\r\nEND:VEVENT\r\n`;out('bilirkisi-takvim.ics',new Blob([o+'END:VCALENDAR']))}
-const act={tkgm:i=>open(tkgmUrl(db.c.find(c=>c.id==i))),
+const act={tkgm:i=>{const c=db.c.find(c=>c.id==i),u=tkgmUrl(c);window.Yerel?Yerel.tkgm(`${c.ilce||''} ${c.mah||''} Ada ${c.ada||'-'} Parsel ${c.parsel||'-'}`,u):open(u)},quit:()=>T.window.getCurrentWindow().destroy(),
 yleg:i=>open(route.v[route.sel].ya[i]),ygo:i=>{const p=ll(db.c.find(c=>c.id==i).loc);p&&open(ymap(['',p.join()]))},
 photo:async i=>{const c=db.c.find(x=>x.id==i);await ensure(c);await save();window.fotoOk=async()=>{const l=$('#fl');if(l)l.innerHTML=await files(c)};Yerel.photo(c.dir+'/Foto_'+new Date().toLocaleString('sv').replace(/\D/g,'')+'.jpg')},
 nav:()=>nav([$('[name=loc]').value]),go:i=>nav([db.c.find(c=>c.id==i).loc]),
@@ -141,5 +141,5 @@ if(t.name=='loc'||t.name=='adliye'){const p=ll(t.value);if(p)t.value=p.join(', '
 if(t.dataset.up){const c=db.c.find(x=>x.id==t.dataset.up);try{await ensure(c);const have=await inv('fs_list',{path:c.dir});let n=0;for(const f of t.files){const stamp=new Date().toLocaleString('sv').replace(/\D/g,'');let name=t.capture?`Foto_${stamp}_${n++}.${f.type.split('/')[1]||'jpg'}`:f.name;if(have.includes(name))name=stamp+'_'+name;await write(c.dir+'/'+name,f)}await save();$('#fl').innerHTML=await files(c);t.value=''}catch(x){alert('Eklenemedi: '+x)}}};
 async function load(){try{const b=await inv('fs_read',{path:'veritabani.json'});db=b?JSON.parse(new TextDecoder().decode(new Uint8Array(b))):{c:[],m:courts(),e:[],s:{adliye:''}};show();notify().catch(e=>console.warn(e))}catch(x){$('main').textContent='Veritabanı açılamadı. "Tüm dosyalara erişim" iznini verip uygulamaya dönün. ('+x+')'}}
 document.onvisibilitychange=()=>{if(!db&&!document.hidden)load()};load();
-if(!/Android/.test(navigator.userAgent))T.window?.getCurrentWindow().onCloseRequested(e=>{if(!confirm('Uygulamadan çıkmak istiyor musunuz?'))e.preventDefault()});
+if(!/Android/.test(navigator.userAgent))T.window?.getCurrentWindow().onCloseRequested(e=>{e.preventDefault();$('dialog').innerHTML='<p>Uygulamadan çıkmak istiyor musunuz?</p>'+btn('quit','Evet')+btn('close','Hayır');$('dialog').showModal()});
 </script>

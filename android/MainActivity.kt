@@ -1,5 +1,7 @@
 package tr.bilirkisi.takip
 import android.content.Intent
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.net.Uri
 import android.os.*
 import android.provider.Settings
@@ -16,11 +18,24 @@ import androidx.core.view.WindowInsetsCompat as I
 
 class MainActivity : TauriActivity() {
   private var web: WebView? = null
-  private var shot: File? = null
   private var backReady = false
   private val camera = registerForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
-    if (!ok && shot?.length() == 0L) shot?.delete()
-    web?.evaluateJavascript("window.fotoOk && window.fotoOk()", null)
+    collect(ok)
+  }
+  // Kamera önce uygulamanın önbelleğine yazar; sonra dosyanın klasörüne kopyalanır.
+  // Hedef kalıcı saklanır: Android uygulamayı kamera açıkken kapatırsa fotoğraf kaybolmaz.
+  private fun temp() = File(cacheDir, "foto.jpg")
+  private fun prefs() = getSharedPreferences("foto", MODE_PRIVATE)
+  private fun collect(ok: Boolean) {
+    val rel = prefs().getString("hedef", null) ?: return
+    safe {
+      if (temp().length() > 0) {
+        temp().copyTo(file(rel), overwrite = true)
+        temp().delete()
+        prefs().edit().remove("hedef").apply()
+        web?.evaluateJavascript("window.fotoOk && window.fotoOk()", null)
+      } else if (ok) Toast.makeText(this, "Kamera fotoğrafı kaydetmedi", Toast.LENGTH_LONG).show()
+    }
   }
   private fun file(rel: String) = File("/storage/emulated/0/Documents/BilirkisiTakip", rel)
   private fun uri(f: File) = FileProvider.getUriForFile(this, "$packageName.fileprovider", f)
@@ -34,12 +49,23 @@ class MainActivity : TauriActivity() {
       startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri(f), mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
     } }
     @JavascriptInterface fun photo(rel: String) { safe {
-      val f = file(rel); f.parentFile?.mkdirs(); shot = f
-      camera.launch(uri(f))
+      file(rel).parentFile?.mkdirs()
+      temp().delete()
+      prefs().edit().putString("hedef", rel).commit()
+      camera.launch(uri(temp()))
+    } }
+    @JavascriptInterface fun tkgm(info: String, url: String) { safe {
+      val app = packageManager.getLaunchIntentForPackage("com.tkgm.parselsorgu")
+      if (app != null) {
+        (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("parsel", info))
+        Toast.makeText(this@MainActivity, "Kopyalandı: $info", Toast.LENGTH_LONG).show()
+        startActivity(app)
+      } else startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
     } }
   }
   override fun onWebViewCreate(webView: WebView) {
     web = webView
+    if (temp().length() > 0) collect(false)
     webView.addJavascriptInterface(Bridge(), "Yerel")
   }
   override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -49,7 +75,7 @@ class MainActivity : TauriActivity() {
     onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
       override fun handleOnBackPressed() {
         AlertDialog.Builder(this@MainActivity).setMessage("Uygulamadan çıkmak istiyor musunuz?")
-          .setPositiveButton("Çık") { _, _ -> finish() }.setNegativeButton("Vazgeç", null).show()
+          .setPositiveButton("Evet") { _, _ -> finish() }.setNegativeButton("Hayır", null).show()
       }
     })
   }
