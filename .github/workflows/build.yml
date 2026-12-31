@@ -14,7 +14,7 @@ jobs:
       - run: npm install
       - run: npx tauri android init
       - run: cp android/MainActivity.kt src-tauri/gen/android/app/src/main/java/tr/bilirkisi/takip/MainActivity.kt
-      - run: sed -i 's|<application|<uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>\n    <application|' src-tauri/gen/android/app/src/main/AndroidManifest.xml
+      - run: sed -i 's|<application|<uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>\n    <application|' src-tauri/gen/android/app/src/main/AndroidManifest.xml
       - run: mkdir -p src-tauri/gen/android/app/src/main/res/xml && cp android/file_paths.xml src-tauri/gen/android/app/src/main/res/xml/file_paths.xml
       - run: npx tauri icon icon.png
       - run: NDK_HOME=$ANDROID_NDK_LATEST_HOME npx tauri android build --apk --debug --target aarch64
