@@ -88,7 +88,7 @@ v=>upsert(db.m,{...m,...v,p:v.p.split('\n').filter(x=>x.trim()).map(x=>{const[ad
 function expert(i){const x=db.e.find(x=>x.id==i)||{id:id()};form(inp('ad','İsim soyisim',x.ad)+inp('tel','Telefon',x.tel,'tel')+inp('uz','Uzmanlık',x.uz),v=>upsert(db.e,{...x,...v}),db.e.includes(x)&&(()=>remove('e',i)))}
 const ll=s=>{const m=String(s||'').match(/(-?\d{1,3})[.,](\d+)\s*[,; ]\s*(-?\d{1,3})[.,](\d+)/);return m&&[+(m[1]+'.'+m[2]),+(m[3]+'.'+m[4])]};
 const ymap=p=>'https://yandex.com.tr/maps/?rtt=auto&rtext='+p.join('~');
-const tkgmUrl=p=>`https://parselsorgu.tkgm.gov.tr/#ara/cografi/${p[0]}/${p[1]}`;
+const tkgmUrl=p=>`https://parselsorgu.tkgm.gov.tr/ara/cografi/${p[0]}/${p[1]}`;
 const open=u=>T?T.opener.openUrl(u):window.open(u);
 const gmap=(p,o)=>'https://www.google.com/maps/dir/?api=1&travelmode=driving'+(o?'&origin='+o:'')+'&destination='+p.at(-1)+(p.length>1?'&waypoints='+p.slice(0,-1).join('%7C'):'');
 const nav=a=>{const p=ll(a[0]);p?open(gmap([p.join()])):alert('Konum girilmemiş. Örnek: 40.80270, 29.43070')};
@@ -122,7 +122,7 @@ for(const c of db.c){await ensure(c);for(const x of c.files||[])if(j.files?.[x.i
 db.s.adliye||=j.s?.adliye;await save();alert('Yedek yüklendi');show()}catch(e){alert('Yüklenemedi: '+(e.message||e))}}
 function ics(){const t=s=>String(s).replace(/[\\;,]/g,'\\$&'),f=s=>s.replace(/[-:]/g,'');let o='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//bilirkisi//TR\r\n';
 for(const c of db.c)for(const[k,v,l]of[['k',c.kesif,'Keşif'],['r',c.rapor,'Rapor teslim']])if(v)o+=`BEGIN:VEVENT\r\nUID:${c.id}${k}\r\nDTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g,'')}\r\nDTSTART${v.length>10?':'+f(v)+'00':';VALUE=DATE:'+f(v)}\r\nSUMMARY:${t(l+' '+c.no+' '+(c.mah||''))}\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:${l}\r\nTRIGGER:-P${k=='r'?3:1}D\r\nEND:VALARM\r\nEND:VEVENT\r\n`;out('bilirkisi-takvim.ics',new Blob([o+'END:VCALENDAR']))}
-const act={tkgm:async i=>{const p=ll(db.c.find(c=>c.id==i).loc);if(!p)return alert('Bu dosyada enlem, boylam girilmemiş.');if(window.Yerel)return Yerel.tkgm(p.join(', '),tkgmUrl(p));try{await navigator.clipboard.writeText(p.join(', '))}catch{}open(tkgmUrl(p))},quit:()=>T.window.getCurrentWindow().destroy(),
+const act={tkgm:async i=>{const p=ll(db.c.find(c=>c.id==i).loc);if(!p)return alert('Bu dosyada enlem, boylam girilmemiş.');try{await navigator.clipboard.writeText(p.join(', '))}catch{}open(tkgmUrl(p))},quit:()=>T.window.getCurrentWindow().destroy(),
 yleg:i=>open(route.v[route.sel].ya[i]),ygo:i=>{const p=ll(db.c.find(c=>c.id==i).loc);p&&open(ymap(['',p.join()]))},
 photo:async i=>{const c=db.c.find(x=>x.id==i);await ensure(c);await save();window.fotoOk=async()=>{const l=$('#fl');if(l)l.innerHTML=await files(c)};Yerel.photo(c.dir+'/Foto_'+new Date().toLocaleString('sv').replace(/\D/g,'')+'.jpg')},
 nav:()=>nav([$('[name=loc]').value]),go:i=>nav([db.c.find(c=>c.id==i).loc]),
